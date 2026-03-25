@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bryan Liew — Personal Site</title>
+<style>
+:root {
+  --bg:#ffffff; --sidebar-bg:#ffffff; --text:#1a1a1a; --muted:#6b7280;
+  --accent:#111827; --border:#e5e7eb; --sw:240px; --lbl:#9ca3af;
+  --hi:#4f46e5; --toolbar-bg:#f8fafc; --danger:#ef4444;
+}
+[data-theme="dark"] {
+  --bg:#111827; --sidebar-bg:#1f2937; --text:#f9fafb; --muted:#9ca3af;
+  --accent:#f9fafb; --border:#374151; --lbl:#6b7280; --toolbar-bg:#1f2937;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .2s,color .2s;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-height:100vh;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:28px 16px 100px;position:fixed;top:0;left:0;overflow-y:auto;z-index:50;}
+.avatar-wrap{width:120px;height:120px;border-radius:12px;margin-bottom:24px;cursor:pointer;overflow:hidden;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);font-size:12px;gap:4px;transition:border-color .2s;}
+.avatar-wrap:hover{border-color:var(--hi);}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;}
+.sidebar nav{display:flex;flex-direction:column;gap:1px;}
+.nav-sec{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--lbl);text-transform:uppercase;margin-top:18px;margin-bottom:3px;padding:0 8px;display:flex;align-items:center;gap:4px;}
+.nav-sec span.sec-label{flex:1;outline:none;}
+.nav-sec .del-sec{opacity:0;cursor:pointer;color:var(--danger);font-size:16px;line-height:1;background:none;border:none;padding:0 2px;}
+.nav-sec:hover .del-sec{opacity:1;}
+.nav-link{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:13.5px;cursor:pointer;transition:background .15s,color .15s;gap:4px;user-select:none;}
+.nav-link:hover,.nav-link.active{background:var(--border);color:var(--hi);}
+.nav-link span.nl-label{flex:1;outline:none;pointer-events:none;}
+.nav-link .del-link{opacity:0;cursor:pointer;color:var(--danger);font-size:16px;line-height:1;background:none;border:none;}
+.nav-link:hover .del-link{opacity:1;}
+.add-link-btn,.add-sec-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;font-size:12px;color:var(--lbl);cursor:pointer;border-radius:6px;background:none;border:none;width:100%;}
+.add-link-btn:hover{color:var(--hi);background:var(--border);}
+.add-sec-btn{border:1px dashed var(--border);margin-top:14px;justify-content:center;}
+.add-sec-btn:hover{color:var(--hi);border-color:var(--hi);}
+
+/* TOPBAR */
+.topbar{position:fixed;top:14px;right:18px;display:flex;gap:14px;align-items:center;z-index:200;}
+.topbar a,.topbar button{color:var(--text);background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;transition:color .15s;text-decoration:none;}
+.topbar a:hover,.topbar button:hover{color:var(--hi);}
+
+/* EDIT TOOLBAR */
+.edit-toolbar{position:fixed;bottom:20px;left:calc(var(--sw) + 50%);transform:translateX(-50%);background:var(--toolbar-bg);border:1px solid var(--border);border-radius:40px;padding:8px 16px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 24px rgba(0,0,0,.1);z-index:300;white-space:nowrap;}
+.tb-btn{border:none;background:none;cursor:pointer;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px;transition:background .15s,color .15s;}
+.tb-btn:hover{background:var(--border);color:var(--text);}
+.tb-btn.primary{background:var(--hi);color:#fff;}
+.tb-btn.primary:hover{opacity:.9;}
+.tb-sep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+
+/* MAIN */
+.main{margin-left:var(--sw);padding:52px 72px 140px 56px;max-width:880px;flex:1;}
+.page{display:none;}.page.active{display:block;}
+
+/* CONTENT BLOCKS */
+.page-title{font-size:1.9rem;font-weight:800;margin-bottom:22px;outline:none;}
+.block{margin-bottom:20px;position:relative;padding-top:4px;}
+.block-toolbar{position:absolute;top:-2px;right:0;display:none;gap:4px;z-index:10;}
+.block:hover .block-toolbar{display:flex;}
+.bt-blk{border:1px solid var(--border);background:var(--toolbar-bg);cursor:pointer;padding:3px 8px;border-radius:20px;font-size:11px;color:var(--muted);}
+.bt-blk:hover{color:var(--danger);border-color:var(--danger);}
+.block h2{font-size:1rem;font-weight:700;margin-bottom:10px;outline:none;}
+.block p{font-size:14.5px;line-height:1.75;outline:none;}
+.block ul,.block ol{font-size:14.5px;line-height:1.75;padding-left:20px;outline:none;}
+
+/* PHOTO GRID */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;overflow:hidden;max-width:540px;margin-bottom:4px;}
+.span2{grid-column:1/-1;}
+.ph-slot{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:var(--border);min-height:160px;cursor:pointer;color:var(--muted);font-size:12px;border:1px dashed var(--border);}
+.ph-slot.big{min-height:260px;}
+.ph-slot:hover{border-color:var(--hi);color:var(--hi);}
+
+/* RESUME */
+.resume-sec{margin-bottom:28px;}
+.resume-sec>h2{font-size:.95rem;font-weight:700;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px;outline:none;}
+.ri{padding:11px 0;border-bottom:1px solid var(--border);position:relative;}
+.ri:last-of-type{border-bottom:none;}
+.ri .role{font-weight:700;font-size:14px;outline:none;}
+.ri .co{color:var(--muted);font-size:13px;margin-top:2px;outline:none;}
+.ri .dt{font-size:12px;color:var(--lbl);margin-top:2px;outline:none;}
+.ri .desc{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.65;outline:none;}
+.ri ul{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.65;padding-left:18px;outline:none;}
+.add-ri{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--lbl);cursor:pointer;border:none;background:none;padding:4px 0;margin-top:2px;}
+.add-ri:hover{color:var(--hi);}
+.del-ri{position:absolute;top:11px;right:0;border:none;background:none;cursor:pointer;color:var(--lbl);font-size:14px;opacity:0;line-height:1;}
+.ri:hover .del-ri{opacity:1;}
+.del-ri:hover{color:var(--danger);}
+
+/* CARDS */
+.cards{display:flex;flex-direction:column;gap:14px;margin-top:4px;}
+.card{border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;transition:border-color .2s;}
+.card:hover{border-color:var(--hi);}
+.card h3{font-size:14px;font-weight:700;margin-bottom:5px;outline:none;}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.6;outline:none;}
+.card .tag{display:inline-block;font-size:11px;font-weight:600;background:var(--border);color:var(--muted);border-radius:20px;padding:2px 10px;margin-top:8px;outline:none;}
+.del-card{position:absolute;top:10px;right:10px;border:none;background:none;cursor:pointer;color:var(--lbl);font-size:16px;opacity:0;line-height:1;}
+.card:hover .del-card{opacity:1;}
+.del-card:hover{color:var(--danger);}
+.add-card-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--lbl);cursor:pointer;border:1px dashed var(--border);background:none;padding:8px 16px;border-radius:8px;margin-top:8px;width:100%;justify-content:center;}
+.add-card-btn:hover{color:var(--hi);border-color:var(--hi);}
+
+/* PDF */
+.pdf-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:180px;background:var(--border);cursor:pointer;color:var(--muted);font-size:13px;border-radius:12px;border:1px dashed var(--border);}
+.pdf-placeholder:hover{border-color:var(--hi);color:var(--hi);}
+.pdf-block{border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+
+/* Edit hint */
+.edit-hint{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:var(--border);border-radius:20px;padding:4px 12px;margin-bottom:18px;}
+[contenteditable]:focus{outline:2px solid rgba(79,70,229,.25);border-radius:3px;}
+/* TEXT FORMAT POPOVER */
+#fmt-popover{position:fixed;display:none;background:#1e1e2e;border-radius:10px;padding:5px 8px;gap:4px;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.35);z-index:9999;}
+#fmt-popover.show{display:flex;}
+.fmt-btn{border:none;background:none;cursor:pointer;color:#e2e8f0;font-size:13px;font-weight:700;padding:4px 7px;border-radius:6px;line-height:1;transition:background .12s;}
+.fmt-btn:hover{background:rgba(255,255,255,.15);}
+.fmt-btn.active{background:rgba(255,255,255,.2);color:#a78bfa;}
+.fmt-sep{width:1px;height:16px;background:rgba(255,255,255,.15);margin:0 2px;}
+.fmt-align{font-size:12px;}
+
+.photo-grid{margin-left:0;}
+
+/* RESIZE HANDLE */
+.resizable-wrap{position:relative;display:inline-block;max-width:100%;}
+.resizable-wrap .resize-bar{display:none;position:absolute;bottom:0;left:0;right:0;background:rgba(79,70,229,.15);border-top:2px solid var(--hi);cursor:ns-resize;height:8px;border-radius:0 0 8px 8px;}
+.resizable-wrap .resize-bar-w{display:none;position:absolute;top:0;right:-6px;bottom:0;background:rgba(79,70,229,.15);border-left:2px solid var(--hi);cursor:ew-resize;width:8px;border-radius:0 8px 8px 0;}
+.resizable-wrap:hover .resize-bar,.resizable-wrap:hover .resize-bar-w{display:block;}
+.resize-controls{display:none;position:absolute;top:6px;left:6px;gap:4px;background:rgba(0,0,0,.55);border-radius:20px;padding:4px 10px;font-size:11px;color:#fff;align-items:center;gap:6px;}
+.resizable-wrap:hover .resize-controls{display:flex;}
+.resize-controls input[type=range]{width:80px;accent-color:var(--hi);}
+.resize-controls label{font-size:10px;opacity:.8;}
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="avatar-wrap" id="avatarWrap" onclick="triggerAvatar()" title="Click to upload photo">
+    <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Add photo
+  </div>
+  <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatar(this)"/>
+
+  <nav id="sideNav">
+    <a class="nav-link active" data-page="about"><span class="nl-label" contenteditable="false">About</span></a>
+    <a class="nav-link" data-page="resume"><span class="nl-label" contenteditable="false">Resume</span></a>
+
+    <div class="nav-sec">
+      <span class="sec-label">Competitions</span>
+      <button class="del-sec" onclick="delSection(this)" title="Delete section">×</button>
+    </div>
+    <a class="nav-link" data-page="comp-young">
+      <span class="nl-label" contenteditable="false">Young Reporters Environment</span>
+      <button class="del-link" onclick="delNavLink(this)" title="Remove">×</button>
+    </a>
+    <a class="nav-link" data-page="comp-biz">
+      <span class="nl-label" contenteditable="false">Business Brains Competition</span>
+      <button class="del-link" onclick="delNavLink(this)" title="Remove">×</button>
+    </a>
+    <button class="add-link-btn" onclick="addNavLink(this)">＋ Add page</button>
+
+    <div class="nav-sec">
+      <span class="sec-label">Projects / Analysis</span>
+      <button class="del-sec" onclick="delSection(this)" title="Delete section">×</button>
+    </div>
+    <a class="nav-link" data-page="proj-oil">
+      <span class="nl-label" contenteditable="false">Oil Price Shocks &amp; Malaysia</span>
+      <button class="del-link" onclick="delNavLink(this)" title="Remove">×</button>
+    </a>
+    <button class="add-link-btn" onclick="addNavLink(this)">＋ Add page</button>
+  </nav>
+
+  <button class="add-sec-btn" onclick="addSection()">＋ Add section</button>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button onclick="toggleDark()" title="Toggle dark mode">
+    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+  </button>
+  <a href="/cdn-cgi/l/email-protection#95ade7ecf4fbf9fcf0e2a4a7a6d5f2f8f4fcf9bbf6faf8" title="Email">
+    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+  </a>
+  <a href="https://www.linkedin.com/in/bryan-liew/" target="_blank" title="LinkedIn">
+    <svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+  </a>
+</div>
+
+<!-- EDIT TOOLBAR -->
+<div class="edit-toolbar">
+  <span style="font-size:11px;color:var(--muted);font-weight:600;">✏️ Edit Mode</span>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="insertBlock('heading')">＋ Heading</button>
+  <button class="tb-btn" onclick="insertBlock('text')">＋ Text</button>
+  <button class="tb-btn" onclick="insertBlock('bullets')">• List</button>
+  <button class="tb-btn" onclick="insertBlock('photo')">🖼 Photo</button>
+  <button class="tb-btn" onclick="insertBlock('pdf')">📄 PDF</button>
+  <button class="tb-btn" onclick="insertBlock('card')">＋ Cards</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn primary" onclick="savePage()">💾 Save HTML</button>
+</div>
+
+<!-- ===================== PAGES ===================== -->
+<main class="main" id="mainContent">
+
+  <!-- ABOUT -->
+  <section class="page active" id="page-about">
+    <div class="edit-hint">✏️ Click any text to edit · Use toolbar below to add blocks</div>
+    <h1 class="page-title" contenteditable="true">Hi, I'm Bryan! 👋</h1>
+
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Introduction</h2>
+      <p contenteditable="true">This page is a quick snapshot of who I am. I'm a final-year Marketing student at Sunway University with a CGPA of 3.64, passionate about digital marketing, entrepreneurship, and financial analysis. I love finding opportunities in untapped markets and building things that solve real problems.</p>
+    </div>
+
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <div class="photo-grid">
+        <div class="span2 ph-slot big" id="ph0" onclick="pickPhoto('ph0')">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Click to add main photo
+        </div>
+        <div class="ph-slot" id="ph1" onclick="pickPhoto('ph1')">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Add photo
+        </div>
+        <div class="ph-slot" id="ph2" onclick="pickPhoto('ph2')">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Add photo
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Currently</h2>
+      <p contenteditable="true">Completing my degree at Sunway University. Interested in digital acquisition, campaign analytics, and building ventures that create real impact in Southeast Asia.</p>
+    </div>
+  </section>
+
+  <!-- RESUME -->
+  <section class="page" id="page-resume">
+    <h1 class="page-title" contenteditable="true">Resume</h1>
+
+    <div class="resume-sec">
+      <h2 contenteditable="true">Work Experience</h2>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Marketing Intern</div>
+        <div class="co" contenteditable="true">Superhub Auto Services Sdn Bhd</div>
+        <div class="dt" contenteditable="true">Jan 2025 – Apr 2025</div>
+        <ul class="desc" contenteditable="true">
+          <li>Managed digital acquisition campaigns across Meta platforms, generating ~30 qualified leads/month.</li>
+          <li>Analysed campaign performance and audience response to improve lead quality and conversion potential.</li>
+          <li>Supported planning and execution of marketing events — roadshows and promotional activations.</li>
+          <li>Coordinated logistics and vendor arrangements ensuring smooth execution aligned with business objectives.</li>
+        </ul>
+      </div>
+      <button class="add-ri" onclick="addRiToSection(this)">＋ Add experience</button>
+    </div>
+
+    <div class="resume-sec">
+      <h2 contenteditable="true">Education</h2>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Bachelor of Science (Honours) in Marketing</div>
+        <div class="co" contenteditable="true">Sunway University</div>
+        <div class="dt" contenteditable="true">Aug 2022 – Aug 2025</div>
+        <div class="desc" contenteditable="true">CGPA: 3.64 / 4.00 · Dean's List 2024–2025</div>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Foundation in Arts (FIA)</div>
+        <div class="co" contenteditable="true">Sunway University</div>
+        <div class="dt" contenteditable="true">Jul 2021 – Jul 2022</div>
+        <div class="desc" contenteditable="true">CGPA: 3.94 / 4.00</div>
+      </div>
+      <button class="add-ri" onclick="addRiToSection(this)">＋ Add education</button>
+    </div>
+
+    <div class="resume-sec">
+      <h2 contenteditable="true">Extracurricular Activities</h2>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Public Relations — Food Wars Project</div>
+        <div class="co" contenteditable="true">Sunway Entrepreneur Club</div>
+        <div class="dt" contenteditable="true">Nov 2023</div>
+        <ul class="desc" contenteditable="true">
+          <li>Secured RM 500 in sponsorships through outreach and negotiation with external partners.</li>
+          <li>Managed sponsor relationships and coordinated deliverables for event branding and visibility.</li>
+          <li>Facilitated communication between stakeholders to ensure smooth execution.</li>
+        </ul>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Assistant Program Leader — Cash Flow Event</div>
+        <div class="co" contenteditable="true">Sunway Entrepreneur Club</div>
+        <div class="dt" contenteditable="true">Sept 2023</div>
+        <ul class="desc" contenteditable="true">
+          <li>Supervised a team of 10 members to coordinate event execution and logistics.</li>
+          <li>Managed communication with external partner (MyInvesthub).</li>
+          <li>Supported planning and operational execution to ensure timely delivery of objectives.</li>
+        </ul>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">External Relations Executive</div>
+        <div class="co" contenteditable="true">AIESEC Sunway</div>
+        <div class="dt" contenteditable="true">Aug 2022 – Jan 2023</div>
+        <ul class="desc" contenteditable="true">
+          <li>Developed partnerships with Relationary through outreach and pitching, securing RM 5,000 in sponsorship.</li>
+          <li>Conducted stakeholder engagement and managed communication between partners and internal teams.</li>
+          <li>Participated in meetings with external organisations to align on collaboration objectives.</li>
+        </ul>
+      </div>
+      <button class="add-ri" onclick="addRiToSection(this)">＋ Add activity</button>
+    </div>
+
+    <div class="resume-sec">
+      <h2 contenteditable="true">Achievements &amp; Certificates</h2>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Alibaba GDT Digital Transformation Program</div>
+        <div class="dt" contenteditable="true">2025</div>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">Dean's List Award — Sunway University</div>
+        <div class="dt" contenteditable="true">2024 – 2025</div>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">🥇 1st Place — Young Reporters Environment Competition</div>
+        <div class="dt" contenteditable="true">2024</div>
+      </div>
+      <div class="ri">
+        <button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+        <div class="role" contenteditable="true">🥇 1st Place — Business Brains: Business Proposal Writing Competition</div>
+        <div class="dt" contenteditable="true">2024</div>
+      </div>
+      <button class="add-ri" onclick="addRiToSection(this)">＋ Add achievement</button>
+    </div>
+
+    <div class="resume-sec">
+      <h2 contenteditable="true">Skills</h2>
+      <div class="ri">
+        <div class="desc" contenteditable="true">Microsoft Office (Word, Excel, PowerPoint) · Digital Marketing · Meta Ads Manager · Campaign Analytics · Event Management · Stakeholder Communication · Lead Generation</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETITION: Young Reporters -->
+  <section class="page" id="page-comp-young">
+    <h1 class="page-title" contenteditable="true">🥇 Young Reporters Environment Competition</h1>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Overview</h2>
+      <p contenteditable="true">Achieved 1st place in the Young Reporters Environment Competition 2024. Click to edit — describe the competition, the topic you covered, your approach, and what you learned.</p>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">My Entry</h2>
+      <p contenteditable="true">Describe your submission, research methodology, and key findings here.</p>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <div class="pdf-placeholder" onclick="pickPdf(this)">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Click to embed a PDF
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETITION: Business Brains -->
+  <section class="page" id="page-comp-biz">
+    <h1 class="page-title" contenteditable="true">🥇 Business Brains: Business Proposal Competition</h1>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Overview</h2>
+      <p contenteditable="true">Achieved 1st place in the Business Brains Business Proposal Writing Competition 2024. Click to edit — describe the competition brief, your team, and your proposal.</p>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">The Proposal</h2>
+      <p contenteditable="true">Summarise your business proposal here — the problem, market opportunity, proposed solution, and outcome.</p>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <div class="pdf-placeholder" onclick="pickPdf(this)">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Click to embed your proposal PDF
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECT: Oil Price Shocks -->
+  <section class="page" id="page-proj-oil">
+    <h1 class="page-title" contenteditable="true">Impact of Oil Price Shocks on Malaysia's Economy</h1>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Abstract</h2>
+      <p contenteditable="true">This analysis examines how fluctuations in global oil prices transmit through Malaysia's economy — affecting fiscal policy, the ringgit, inflation, and trade balance. Click to edit and fill in your full abstract.</p>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <h2 contenteditable="true">Key Findings</h2>
+      <ul contenteditable="true">
+        <li>Finding 1 — click to edit</li>
+        <li>Finding 2 — click to edit</li>
+        <li>Finding 3 — click to edit</li>
+      </ul>
+    </div>
+    <div class="block">
+      <div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+      <div class="pdf-placeholder" onclick="pickPdf(this)">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Click to embed your paper / PDF
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Hidden inputs -->
+<input type="file" id="photoPickInput" accept="image/*" style="display:none"/>
+<input type="file" id="pdfPickInput" accept="application/pdf" style="display:none"/>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── NAV ──────────────────────────────────────────────────
+// Use event delegation on the nav — no onclick attributes needed.
+// Single click on .nav-link → navigate. Double-click label → rename.
+function stopProp(e){ e.stopPropagation(); }
+
+document.addEventListener('DOMContentLoaded', function(){
+  const nav = document.getElementById('sideNav');
+
+  nav.addEventListener('click', function(e){
+    // Ignore clicks on delete buttons and add buttons
+    if(e.target.closest('.del-link') || e.target.closest('.del-sec') || e.target.closest('.add-link-btn')) return;
+    // Ignore if currently editing a label
+    if(e.target.contentEditable === 'true') return;
+
+    const link = e.target.closest('.nav-link');
+    if(link){
+      const pageId = link.dataset.page;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      const pg = document.getElementById('page-' + pageId);
+      if(pg) pg.classList.add('active');
+      link.classList.add('active');
+    }
+  });
+
+  // Double-click to rename label
+  nav.addEventListener('dblclick', function(e){
+    const lbl = e.target.closest('.nl-label');
+    if(lbl){ lbl.contentEditable = 'true'; lbl.focus(); e.stopPropagation(); return; }
+    const sec = e.target.closest('.sec-label');
+    if(sec){ sec.contentEditable = 'true'; sec.focus(); }
+  });
+
+  nav.addEventListener('blur', function(e){
+    if(e.target.classList.contains('nl-label')){ e.target.contentEditable = 'false'; }
+    if(e.target.classList.contains('sec-label')){ e.target.contentEditable = 'false'; }
+  }, true);
+});
+
+// Legacy navTo kept for dynamically added links
+function navTo(el, pageId){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const pg = document.getElementById('page-' + pageId);
+  if(pg) pg.classList.add('active');
+  el.classList.add('active');
+}
+
+function delNavLink(btn){
+  const link = btn.closest('.nav-link');
+  const pid = link.dataset.page;
+  const pg = document.getElementById('page-' + pid);
+  if (pg) pg.remove();
+  link.remove();
+}
+
+function delSection(btn){
+  const sec = btn.closest('.nav-sec');
+  let next = sec.nextElementSibling;
+  while(next && !next.classList.contains('nav-sec') && !next.classList.contains('add-sec-btn')){
+    const tmp = next.nextElementSibling;
+    if(next.classList.contains('nav-link')){
+      const pg = document.getElementById('page-'+ next.dataset.page);
+      if(pg) pg.remove();
+    }
+    next.remove(); next = tmp;
+  }
+  sec.remove();
+}
+
+let uid = 200;
+function addNavLink(btn){
+  const label = prompt('Page name:','New Page');
+  if(!label) return;
+  const id = 'custom-' + (++uid);
+  const link = document.createElement('a');
+  link.className = 'nav-link';
+  link.dataset.page = id;
+  link.setAttribute('onclick', `navTo(this,'${id}')`);
+  link.innerHTML = `<span class="nl-label" contenteditable="false">${label}</span><button class="del-link" onclick="delNavLink(this)" title="Remove">×</button>`;
+  btn.before(link);
+  const sec = document.createElement('section');
+  sec.className = 'page';
+  sec.id = 'page-' + id;
+  sec.innerHTML = `<h1 class="page-title" contenteditable="true">${label}</h1>
+  <div class="block"><div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>
+  <p contenteditable="true">Start writing here… Use the toolbar below to add more blocks.</p></div>`;
+  document.getElementById('mainContent').appendChild(sec);
+  navTo(link, id);
+}
+
+function addSection(){
+  const label = prompt('Section name:','New Section');
+  if(!label) return;
+  const nav = document.getElementById('sideNav');
+  const addSecBtn = document.querySelector('.add-sec-btn');
+  const sec = document.createElement('div');
+  sec.className = 'nav-sec';
+  sec.innerHTML = `<span class="sec-label">${label}</span><button class="del-sec" onclick="delSection(this)">×</button>`;
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-link-btn';
+  addBtn.setAttribute('onclick','addNavLink(this)');
+  addBtn.textContent = '＋ Add page';
+  addSecBtn.before(sec);
+  addSecBtn.before(addBtn);
+}
+
+// ── DARK MODE ─────────────────────────────────────────────
+function toggleDark(){
+  const d = document.documentElement;
+  d.setAttribute('data-theme', d.getAttribute('data-theme')==='dark' ? '' : 'dark');
+}
+
+// ── AVATAR ────────────────────────────────────────────────
+function triggerAvatar(){ document.getElementById('avatarInput').click(); }
+function handleAvatar(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const w = document.getElementById('avatarWrap');
+    w.innerHTML = `<img src="${e.target.result}" alt="Profile"/>`;
+    w.style.border = 'none';
+  };
+  r.readAsDataURL(f);
+}
+
+// ── PHOTO GRID ────────────────────────────────────────────
+let _phTarget = null;
+function pickPhoto(slotId){
+  _phTarget = slotId;
+  const inp = document.getElementById('photoPickInput');
+  inp.value = '';
+  inp.onchange = function(){
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const slot = document.getElementById(_phTarget);
+      const isMain = _phTarget === 'ph0';
+      const defaultH = isMain ? 260 : 160;
+      const wrapId = 'rwrap-' + _phTarget;
+      slot.outerHTML = `<div class="resizable-wrap" id="${wrapId}" style="width:100%;">
+        <img src="${e.target.result}" id="${_phTarget}" style="width:100%;height:${defaultH}px;object-fit:cover;display:block;border-radius:8px;cursor:pointer;" onclick="pickPhoto('${_phTarget}')" title="Click to change photo"/>
+        <div class="resize-controls">
+          <label>H</label><input type="range" min="80" max="700" value="${defaultH}" oninput="resizeImg('${_phTarget}',this.value,'h')" title="Adjust height"/>
+          <label>W%</label><input type="range" min="20" max="100" value="100" oninput="resizeImg('${_phTarget}',this.value,'w')" title="Adjust width"/>
+        </div>
+        <div class="resize-bar" onmousedown="startResize(event,'${_phTarget}','h')"></div>
+        <div class="resize-bar-w" onmousedown="startResize(event,'${_phTarget}','w')"></div>
+      </div>`;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function resizeImg(id, val, axis){
+  const img = document.getElementById(id);
+  if(!img) return;
+  if(axis==='h') img.style.height = val + 'px';
+  else img.style.width = val + '%';
+}
+
+function startResize(e, id, axis){
+  e.preventDefault();
+  const img = document.getElementById(id);
+  const startX = e.clientX, startY = e.clientY;
+  const startW = img.offsetWidth, startH = img.offsetHeight;
+  function onMove(ev){
+    if(axis==='h') img.style.height = Math.max(60, startH + (ev.clientY - startY)) + 'px';
+    else img.style.width = Math.max(20, Math.min(100, ((startW + (ev.clientX - startX)) / img.parentElement.offsetWidth)*100)) + '%';
+  }
+  function onUp(){ document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+// ── PDF EMBED ─────────────────────────────────────────────
+let _pdfTarget = null;
+let _pdfUid = 0;
+function pickPdf(placeholder){
+  _pdfTarget = placeholder;
+  const inp = document.getElementById('pdfPickInput');
+  inp.value = '';
+  inp.onchange = function(){
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const pid = 'pdf-'+(++_pdfUid);
+      const wrap = document.createElement('div');
+      wrap.className = 'resizable-wrap';
+      wrap.style.width = '100%';
+      wrap.innerHTML = `<div class="pdf-block" id="${pid}" style="height:640px;">
+        <iframe src="${e.target.result}" style="height:100%;width:100%;border:none;display:block;"></iframe>
+      </div>
+      <div class="resize-controls">
+        <label>Height</label><input type="range" min="200" max="1200" value="640" oninput="resizePdf('${pid}',this.value)" title="Adjust PDF height"/>
+        <span id="${pid}-val" style="opacity:.7;font-size:10px;">640px</span>
+      </div>
+      <div class="resize-bar" onmousedown="startResizePdf(event,'${pid}')"></div>`;
+      _pdfTarget.replaceWith(wrap);
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function resizePdf(id, val){
+  const el = document.getElementById(id);
+  if(el) el.style.height = val + 'px';
+  const lbl = document.getElementById(id+'-val');
+  if(lbl) lbl.textContent = val + 'px';
+}
+
+function startResizePdf(e, id){
+  e.preventDefault();
+  const el = document.getElementById(id);
+  const startY = e.clientY, startH = el.offsetHeight;
+  function onMove(ev){ el.style.height = Math.max(200, startH + (ev.clientY - startY)) + 'px'; }
+  function onUp(){ document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+// ── INSERT BLOCKS ─────────────────────────────────────────
+function activePage(){ return document.querySelector('.page.active'); }
+
+function wrapBlock(inner){
+  const b = document.createElement('div');
+  b.className = 'block';
+  b.innerHTML = `<div class="block-toolbar"><button class="bt-blk" onclick="delBlock(this)">🗑 Remove</button></div>${inner}`;
+  return b;
+}
+
+function insertBlock(type){
+  const pg = activePage(); if(!pg) return;
+  let b;
+  if(type==='text'){
+    b = wrapBlock(`<p contenteditable="true">New paragraph — click to edit.</p>`);
+  } else if(type==='heading'){
+    b = wrapBlock(`<h2 contenteditable="true">New Heading</h2>`);
+  } else if(type==='bullets'){
+    b = wrapBlock(`<ul contenteditable="true"><li>Item one</li><li>Item two</li><li>Item three</li></ul>`);
+  } else if(type==='photo'){
+    const id = 'phx'+(++uid);
+    b = wrapBlock(`<div class="ph-slot big" id="${id}" onclick="pickPhoto('${id}')" style="border-radius:12px;max-width:100%;width:100%;">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      Click to upload photo</div>`);
+  } else if(type==='pdf'){
+    b = wrapBlock(`<div class="pdf-placeholder" onclick="pickPdf(this)">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Click to embed a PDF</div>`);
+  } else if(type==='card'){
+    b = wrapBlock(`<div class="cards">
+      <div class="card"><button class="del-card" onclick="this.closest('.card').remove()">×</button>
+        <h3 contenteditable="true">Card Title</h3>
+        <p contenteditable="true">Description — click to edit.</p>
+        <span class="tag" contenteditable="true">Tag</span>
+      </div>
+      <button class="add-card-btn" onclick="addCard(this)">＋ Add card</button>
+    </div>`);
+  }
+  if(b){ pg.appendChild(b); b.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+
+function delBlock(btn){ btn.closest('.block').remove(); }
+
+function addCard(btn){
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<button class="del-card" onclick="this.closest('.card').remove()">×</button>
+    <h3 contenteditable="true">Card Title</h3>
+    <p contenteditable="true">Description — click to edit.</p>
+    <span class="tag" contenteditable="true">Tag</span>`;
+  btn.before(card);
+}
+
+// ── RESUME HELPERS ────────────────────────────────────────
+function addRiToSection(btn){
+  const ri = document.createElement('div');
+  ri.className = 'ri';
+  ri.innerHTML = `<button class="del-ri" onclick="this.closest('.ri').remove()" title="Remove">×</button>
+    <div class="role" contenteditable="true">Role / Title</div>
+    <div class="co" contenteditable="true">Organisation</div>
+    <div class="dt" contenteditable="true">Date</div>
+    <div class="desc" contenteditable="true">Description</div>`;
+  btn.before(ri);
+}
+
+
+
+// ── TEXT FORMAT POPOVER ───────────────────────────────────
+(function(){
+  const pop = document.getElementById('fmt-popover');
+  let savedRange = null;
+
+  function updateButtons(){
+    document.getElementById('fmt-b').classList.toggle('active', document.queryCommandState('bold'));
+    document.getElementById('fmt-i').classList.toggle('active', document.queryCommandState('italic'));
+    document.getElementById('fmt-u').classList.toggle('active', document.queryCommandState('underline'));
+  }
+
+  document.addEventListener('mouseup', function(e){
+    if(e.target.closest('#fmt-popover')) return;
+    setTimeout(function(){
+      const sel = window.getSelection();
+      if(!sel || sel.isCollapsed || !sel.toString().trim()){
+        pop.classList.remove('show'); return;
+      }
+      // Only show inside contenteditable
+      const range = sel.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const editable = (container.nodeType===3 ? container.parentElement : container).closest('[contenteditable="true"]');
+      if(!editable){ pop.classList.remove('show'); return; }
+
+      savedRange = range.cloneRange();
+      const rect = range.getBoundingClientRect();
+      const pw = pop.offsetWidth || 260;
+      let left = rect.left + rect.width/2 - pw/2;
+      left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+      pop.style.left = left + 'px';
+      pop.style.top  = (rect.top + window.scrollY - 44) + 'px';
+      pop.classList.add('show');
+      updateButtons();
+    }, 10);
+  });
+
+  document.addEventListener('keyup', function(e){
+    if(e.target.closest('#fmt-popover')) return;
+    const sel = window.getSelection();
+    if(!sel || sel.isCollapsed){ pop.classList.remove('show'); return; }
+    updateButtons();
+  });
+
+  document.addEventListener('mousedown', function(e){
+    if(e.target.closest('#fmt-popover')) e.preventDefault(); // keep selection
+  });
+})();
+
+window.fmtDo = function(cmd){
+  document.execCommand(cmd, false, null);
+  document.getElementById('fmt-popover').classList.remove('show');
+};
+
+window.fmtAlign = function(dir){
+  // Find the block-level element holding the selection and set text-align
+  const sel = window.getSelection();
+  if(!sel || sel.rangeCount===0) return;
+  const range = sel.getRangeAt(0);
+  const node = range.commonAncestorContainer;
+  const el = node.nodeType===3 ? node.parentElement : node;
+  // Walk up to find a block inside contenteditable
+  let block = el;
+  while(block && block.contentEditable !== 'true' && block.parentElement){
+    if(getComputedStyle(block).display==='block') break;
+    block = block.parentElement;
+  }
+  if(block) block.style.textAlign = dir;
+  document.getElementById('fmt-popover').classList.remove('show');
+};
+
+// ── SAVE ──────────────────────────────────────────────────
+function savePage(){
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:'text/html'});
+  cons
